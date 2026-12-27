@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { getAdminOverview } from "@/lib/queries/admin";
+import { publisherName } from "@/lib/publisher";
 import { Price } from "@/components/ui/Price";
 
 export async function generateMetadata({
@@ -206,7 +207,8 @@ export default async function AdminOverviewPage({
                     {property.title}
                   </p>
                   <p className="text-xs text-gray-500">
-                    {property.user.name} · {property.district}، {property.city}{" "}
+                    {publisherName(property, t("common.appName"))} ·{" "}
+                    {property.district}، {property.city}{" "}
                     · {dateFormatter.format(property.createdAt)}
                   </p>
                 </div>

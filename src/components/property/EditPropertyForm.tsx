@@ -11,11 +11,18 @@ import {
   extraFieldsFromProperty,
   type ExtraFieldsValue,
 } from "./PropertyExtraFields";
+import { ExistingMediaGrid, type ExistingMedia } from "./ExistingMediaGrid";
+import {
+  MediaUploader,
+  revokeMedia,
+  type PendingMedia,
+} from "./MediaUploader";
 import {
   LocationSelects,
   type LocationValue,
 } from "@/components/location/LocationSelects";
 import { PROPERTY_TYPES } from "@/types";
+import { uploadPropertyMedia } from "@/lib/upload-property-media";
 import {
   PROPERTY_CATEGORIES,
   categoryLabelKey,
@@ -51,7 +58,19 @@ export interface EditableProperty {
   discountPercent: number | null;
 }
 
-export function EditPropertyForm({ property }: { property: EditableProperty }) {
+interface EditPropertyFormProps {
+  property: EditableProperty;
+  /** Photos and videos already on the listing, in display order. */
+  existingMedia: ExistingMedia[];
+  /** Where "cancel" leads: the list the editor came from. */
+  returnHref: string;
+}
+
+export function EditPropertyForm({
+  property,
+  existingMedia,
+  returnHref,
+}: EditPropertyFormProps) {
   const t = useTranslations();
   const router = useRouter();
 
@@ -73,10 +92,61 @@ export function EditPropertyForm({ property }: { property: EditableProperty }) {
     extraFieldsFromProperty(property)
   );
 
+  const [removedIds, setRemovedIds] = useState<ReadonlySet<string>>(
+    () => new Set()
+  );
+  const [newMedia, setNewMedia] = useState<PendingMedia[]>([]);
+
+  const keptMedia = existingMedia.filter((item) => !removedIds.has(item.id));
+  const keptImageCount = keptMedia.filter(
+    (item) => item.kind === "image"
+  ).length;
+
   const [errors, setErrors] = useState<Errors>({});
   const [submitError, setSubmitError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
+
+  function toggleRemoved(id: string) {
+    setRemovedIds((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+    setErrors((prev) => ({ ...prev, media: undefined }));
+  }
+
+  /** Apply the removals, then send the new files. Returns an error, or null. */
+  async function saveMedia(): Promise<string | null> {
+    if (removedIds.size > 0) {
+      const removed = existingMedia.filter((item) => removedIds.has(item.id));
+      const idsOf = (kind: ExistingMedia["kind"]) =>
+        removed.filter((item) => item.kind === kind).map((item) => item.id);
+
+      const res = await fetch(`/api/properties/${property.id}/media`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          imageIds: idsOf("image"),
+          videoIds: idsOf("video"),
+        }),
+      });
+
+      if (!res.ok) return t("common.error");
+    }
+
+    if (newMedia.length > 0) {
+      const upload = await uploadPropertyMedia(property.id, newMedia);
+
+      // Drop what arrived, so saving again after a failure does not repeat it.
+      revokeMedia(upload.uploaded);
+      setNewMedia(newMedia.filter((item) => !upload.uploaded.includes(item)));
+
+      if (!upload.ok) return upload.error ?? t("common.error");
+    }
+
+    return null;
+  }
 
   function validate(): boolean {
     const next: Errors = {};
@@ -99,6 +169,11 @@ export function EditPropertyForm({ property }: { property: EditableProperty }) {
         next.discountPercent = t("propertyExtra.discountHint");
       }
     }
+
+    // Removing files must not leave a listing with nothing to show. One that
+    // had no media to begin with can still be edited.
+    if (existingMedia.length > 0 && keptMedia.length + newMedia.length === 0)
+      next.media = t("validation.mediaRequired");
 
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -139,8 +214,17 @@ export function EditPropertyForm({ property }: { property: EditableProperty }) {
         return;
       }
 
-      setJustSaved(true);
+      const mediaError = await saveMedia();
+
+      // Either way the server has changed, so show what it holds now.
       router.refresh();
+
+      if (mediaError) {
+        setSubmitError(mediaError);
+        return;
+      }
+
+      setJustSaved(true);
     } catch {
       setSubmitError(t("common.error"));
     } finally {
@@ -269,6 +353,41 @@ export function EditPropertyForm({ property }: { property: EditableProperty }) {
         </div>
       </section>
 
+      {/* Photos and videos */}
+      <section className="bg-white border border-gray-200 rounded-2xl p-5">
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">
+          {t("newProperty.mediaSection")}
+        </h2>
+
+        {existingMedia.length > 0 && (
+          <ExistingMediaGrid
+            media={existingMedia}
+            removedIds={removedIds}
+            onToggle={toggleRemoved}
+            disabled={isSaving}
+          />
+        )}
+
+        <MediaUploader
+          media={newMedia}
+          onChange={(next) => {
+            setNewMedia(next);
+            setErrors((prev) => ({ ...prev, media: undefined }));
+          }}
+          disabled={isSaving}
+          existingCounts={{
+            images: keptImageCount,
+            videos: keptMedia.length - keptImageCount,
+          }}
+        />
+
+        {errors.media && (
+          <p className="mt-2 text-sm text-red-600" role="alert">
+            {errors.media}
+          </p>
+        )}
+      </section>
+
       {/* Location */}
       <section className="bg-white border border-gray-200 rounded-2xl p-5">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">
@@ -327,7 +446,7 @@ export function EditPropertyForm({ property }: { property: EditableProperty }) {
         </button>
 
         <Link
-          href="/my-listings"
+          href={returnHref}
           className="flex items-center justify-center px-6 py-3 text-base font-medium text-gray-600 border border-gray-300 rounded-xl hover:bg-gray-50 transition-colors focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none min-h-[52px]"
         >
           {t("editProperty.cancel")}

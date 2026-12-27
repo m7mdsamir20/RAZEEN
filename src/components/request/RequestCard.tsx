@@ -16,6 +16,7 @@ import { Price } from "@/components/ui/Price";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import type { PropertyRequestListItem } from "@/lib/queries/requests";
 import { categoryLabelKey, fieldsFor } from "@/lib/property-categories";
+import { publisherName } from "@/lib/publisher";
 
 interface RequestCardProps {
   request: PropertyRequestListItem;
@@ -26,6 +27,7 @@ export function RequestCard({ request }: RequestCardProps) {
 
   const isCompany = request.publisherType === "COMPANY";
   const isRent = request.type === "RENT";
+  const publisher = publisherName(request, t("common.appName"));
 
   // WhatsApp falls back to the account's mobile, the same rule listings use.
   const whatsappNumber = request.whatsapp || request.user.phone;
@@ -63,7 +65,7 @@ export function RequestCard({ request }: RequestCardProps) {
           />
         )}
         <span className="truncate font-medium text-gray-700">
-          {request.user.name}
+          {publisher}
         </span>
       </p>
 
@@ -107,7 +109,7 @@ export function RequestCard({ request }: RequestCardProps) {
       <div className="mt-auto pt-4 border-t border-gray-100">
         <p className="text-xs text-gray-500 mb-1">{t("requests.requestedBy")}</p>
         <p className="text-sm font-medium text-gray-900 mb-3">
-          {request.user.name}
+          {publisher}
         </p>
 
         <WhatsAppButton

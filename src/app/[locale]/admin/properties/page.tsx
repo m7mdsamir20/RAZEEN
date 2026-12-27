@@ -10,6 +10,7 @@ import {
   Building2,
   Calendar,
   AlertCircle,
+  Pencil,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { getAdminProperties } from "@/lib/queries/admin";
@@ -19,6 +20,7 @@ import { categoryLabelKey } from "@/lib/categories";
 import { ListingStatusBadge } from "@/components/property/ListingStatusBadge";
 import { ModerationActions } from "@/components/admin/ModerationActions";
 import { StatusFilter } from "@/components/admin/StatusFilter";
+import { publisherName } from "@/lib/publisher";
 
 const PLACEHOLDER = "/placeholder-property.svg";
 
@@ -150,7 +152,8 @@ export default async function AdminPropertiesPage({
                       ) : (
                         <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
                       )}
-                      {t("admin.publisher")}: {property.user.name} ·{" "}
+                      {t("admin.publisher")}:{" "}
+                      {publisherName(property, t("common.appName"))} ·{" "}
                       <span dir="ltr">{property.user.phone}</span>
                     </p>
                   </div>
@@ -178,7 +181,16 @@ export default async function AdminPropertiesPage({
                     resource="properties"
                     id={property.id}
                     status={property.status}
-                  />
+                  >
+                    <Link
+                      href={`/properties/${property.id}/edit`}
+                      aria-label={`${t("editProperty.edit")}: ${property.title}`}
+                      className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-primary border border-primary/30 rounded-lg hover:bg-primary/5 transition-colors focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none min-h-[44px]"
+                    >
+                      <Pencil className="w-4 h-4" aria-hidden="true" />
+                      {t("editProperty.edit")}
+                    </Link>
+                  </ModerationActions>
                 </div>
               </li>
             );

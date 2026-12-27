@@ -16,6 +16,7 @@ import {
   Phone,
   Calendar,
   ArrowLeft,
+  Pencil,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
@@ -31,6 +32,7 @@ import { NearbyPlaces } from "@/components/property/NearbyPlaces";
 import { facadeLabelKey } from "@/lib/property-facades";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_URL } from "@/lib/site";
+import { publisherName } from "@/lib/publisher";
 import { propertySchema, breadcrumbSchema } from "@/lib/structured-data";
 import { getSimilarProperties } from "@/lib/queries/properties";
 import { categoryLabelKey } from "@/lib/property-categories";
@@ -118,6 +120,10 @@ export default async function PropertyDetailPage({
       })) !== null
     : null;
 
+  const canEdit =
+    session.isLoggedIn &&
+    (session.role === "COMPANY_ADMIN" || session.userId === property.userId);
+
   const similar = await getSimilarProperties(property);
 
   const dateFormatter = new Intl.DateTimeFormat(
@@ -139,13 +145,25 @@ export default async function PropertyDetailPage({
         )}
       />
       {/* Back link */}
-      <Link
-        href="/properties"
-        className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary transition-colors mb-4 min-h-[44px]"
-      >
-        <ArrowLeft className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
-        {t("properties.title")}
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <Link
+          href="/properties"
+          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary transition-colors min-h-[44px]"
+        >
+          <ArrowLeft className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+          {t("properties.title")}
+        </Link>
+
+        {canEdit && (
+          <Link
+            href={`/properties/${property.id}/edit`}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-primary border border-primary/30 rounded-lg hover:bg-primary/5 transition-colors focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none min-h-[44px]"
+          >
+            <Pencil className="w-4 h-4" aria-hidden="true" />
+            {t("editProperty.title")}
+          </Link>
+        )}
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 lg:gap-8">
         {/* Main column */}
@@ -399,7 +417,7 @@ export default async function PropertyDetailPage({
                 />
               )}
               <span className="font-medium text-gray-900">
-                {property.user.name}
+                {publisherName(property, t("common.appName"))}
               </span>
             </p>
 

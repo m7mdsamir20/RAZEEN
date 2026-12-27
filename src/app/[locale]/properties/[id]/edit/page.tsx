@@ -39,6 +39,16 @@ export default async function EditPropertyPage({
               ? {}
               : { userId: session.userId }),
           },
+          include: {
+            images: {
+              orderBy: { order: "asc" },
+              select: { id: true, thumbnailUrl: true },
+            },
+            videos: {
+              orderBy: { order: "asc" },
+              select: { id: true, thumbnailUrl: true },
+            },
+          },
         })
       : null;
 
@@ -56,6 +66,8 @@ export default async function EditPropertyPage({
     );
   }
 
+  const { images, videos, ...listing } = property;
+
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8">
       <header className="mb-6">
@@ -65,7 +77,16 @@ export default async function EditPropertyPage({
         <p className="text-base text-gray-500">{t("editProperty.subtitle")}</p>
       </header>
 
-      <EditPropertyForm property={property} />
+      <EditPropertyForm
+        property={listing}
+        existingMedia={[
+          ...images.map((image) => ({ ...image, kind: "image" as const })),
+          ...videos.map((video) => ({ ...video, kind: "video" as const })),
+        ]}
+        returnHref={
+          session.role === "COMPANY_ADMIN" ? "/admin/properties" : "/my-listings"
+        }
+      />
     </div>
   );
 }

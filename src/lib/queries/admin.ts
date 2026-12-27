@@ -48,6 +48,7 @@ export async function getAdminOverview() {
         district: true,
         price: true,
         createdAt: true,
+        publisherType: true,
         user: { select: { name: true } },
       },
     }),

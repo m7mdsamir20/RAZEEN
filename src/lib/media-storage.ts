@@ -1,3 +1,4 @@
+import { rm } from "node:fs/promises";
 import path from "node:path";
 
 /**
@@ -32,6 +33,33 @@ export function propertyMediaDir(propertyId: string): string {
 /** Public URL for a file inside a property's directory. */
 export function propertyMediaUrl(propertyId: string, fileName: string): string {
   return `${MEDIA_URL_PREFIX}/properties/${propertyId}/${fileName}`;
+}
+
+/**
+ * Delete a listing's files from disk, given their public URLs.
+ *
+ * Only files inside that listing's own directory are touched; anything else,
+ * such as a placeholder, is skipped. Never throws — an orphaned file must not
+ * fail the request that already removed its row.
+ */
+export async function deleteMediaFiles(
+  propertyId: string,
+  urls: (string | null)[]
+): Promise<void> {
+  const directory = propertyMediaDir(propertyId);
+
+  await Promise.all(
+    urls.map(async (url) => {
+      const fileName = url ? path.posix.basename(url) : "";
+      if (!fileName || url !== propertyMediaUrl(propertyId, fileName)) return;
+
+      try {
+        await rm(path.join(directory, fileName), { force: true });
+      } catch (error) {
+        console.error("Media file not deleted:", error);
+      }
+    })
+  );
 }
 
 /**

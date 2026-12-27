@@ -15,6 +15,7 @@ import {
   Compass,
 } from "lucide-react";
 import { formatArea } from "@/lib/utils";
+import { publisherName } from "@/lib/publisher";
 import { Price, DiscountBadge } from "@/components/ui/Price";
 import { FavoriteButton } from "./FavoriteButton";
 import { PropertyAgeBadge } from "./PropertyAgeBadge";
@@ -122,7 +123,7 @@ export function PropertyCard({
             <BadgeCheck className="w-3.5 h-3.5 shrink-0 text-primary" aria-hidden="true" />
           )}
           <span className="truncate font-medium text-gray-700">
-            {property.user.name}
+            {publisherName(property, t("common.appName"))}
           </span>
         </p>
 

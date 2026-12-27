@@ -39,7 +39,11 @@ interface MediaUploaderProps {
   media: PendingMedia[];
   onChange: (media: PendingMedia[]) => void;
   disabled?: boolean;
+  /** Files the listing already has; they count towards the limits. */
+  existingCounts?: { images: number; videos: number };
 }
+
+const NO_EXISTING = { images: 0, videos: 0 };
 
 /** Split a mixed list back into the two kinds the upload endpoints expect. */
 export function splitMedia(media: PendingMedia[]) {
@@ -128,6 +132,7 @@ export function MediaUploader({
   media,
   onChange,
   disabled = false,
+  existingCounts = NO_EXISTING,
 }: MediaUploaderProps) {
   const t = useTranslations();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -135,6 +140,8 @@ export function MediaUploader({
   const [isReading, setIsReading] = useState(false);
 
   const { images, videos } = splitMedia(media);
+  const imageCount = existingCounts.images + images.length;
+  const videoCount = existingCounts.videos + videos.length;
 
   async function handleFiles(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return;
@@ -151,11 +158,11 @@ export function MediaUploader({
       setError(t("media.invalidType"));
       return;
     }
-    if (images.length + incomingImages.length > MAX_IMAGES) {
+    if (imageCount + incomingImages.length > MAX_IMAGES) {
       setError(t("media.tooManyImages", { max: MAX_IMAGES }));
       return;
     }
-    if (videos.length + incomingVideos.length > MAX_VIDEOS) {
+    if (videoCount + incomingVideos.length > MAX_VIDEOS) {
       setError(t("media.tooManyVideos", { max: MAX_VIDEOS }));
       return;
     }
@@ -232,11 +239,12 @@ export function MediaUploader({
     setError("");
   }
 
-  const isFull = images.length >= MAX_IMAGES && videos.length >= MAX_VIDEOS;
+  const isFull = imageCount >= MAX_IMAGES && videoCount >= MAX_VIDEOS;
   const isLocked = disabled || isFull || isReading;
 
-  // The first image is the listing's cover, wherever it sits in the list.
-  const coverId = images[0]?.id;
+  // The first image is the listing's cover, wherever it sits in the list —
+  // unless the listing already has photos, which come before new ones.
+  const coverId = existingCounts.images === 0 ? images[0]?.id : undefined;
 
   return (
     <div>
@@ -245,9 +253,9 @@ export function MediaUploader({
       <div className="flex justify-end mb-1.5">
         <span className="text-xs text-gray-500">
           {t("media.counter", {
-            images: images.length,
+            images: imageCount,
             maxImages: MAX_IMAGES,
-            videos: videos.length,
+            videos: videoCount,
             maxVideos: MAX_VIDEOS,
           })}
         </span>

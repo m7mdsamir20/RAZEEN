@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import {
@@ -10,6 +10,7 @@ import {
   Loader2,
   AlertCircle,
   RotateCcw,
+  EyeOff,
 } from "lucide-react";
 
 interface ModerationActionsProps {
@@ -17,10 +18,17 @@ interface ModerationActionsProps {
   resource: "properties" | "requests";
   id: string;
   status: string;
+  /** Extra actions shown first in the row, such as an edit link. */
+  children?: ReactNode;
 }
 
 /**
  * Approve / reject / delete controls for one moderation queue row.
+ *
+ * Rejecting and deleting are decisions about something still under review, so
+ * an approved item offers neither. Taking it down returns it to the queue,
+ * where both are available again.
+ *
  * Rejection opens an inline reason field — the API refuses a blank reason,
  * and the publisher sees whatever is written here.
  */
@@ -28,12 +36,13 @@ export function ModerationActions({
   resource,
   id,
   status,
+  children,
 }: ModerationActionsProps) {
   const t = useTranslations();
   const router = useRouter();
 
   const [pendingAction, setPendingAction] = useState<
-    "approve" | "reject" | "delete" | null
+    "approve" | "reject" | "unpublish" | "delete" | null
   >(null);
   const [isRejecting, setIsRejecting] = useState(false);
   const [reason, setReason] = useState("");
@@ -41,9 +50,15 @@ export function ModerationActions({
 
   const endpoint = `/api/admin/${resource}/${id}`;
 
-  async function setStatus(next: "APPROVED" | "REJECTED") {
+  async function setStatus(next: "APPROVED" | "REJECTED" | "PENDING") {
     setError("");
-    setPendingAction(next === "APPROVED" ? "approve" : "reject");
+    setPendingAction(
+      next === "APPROVED"
+        ? "approve"
+        : next === "REJECTED"
+          ? "reject"
+          : "unpublish"
+    );
 
     try {
       const res = await fetch(endpoint, {
@@ -92,6 +107,11 @@ export function ModerationActions({
     } finally {
       setPendingAction(null);
     }
+  }
+
+  function unpublish() {
+    if (!window.confirm(t("admin.confirmUnpublish"))) return;
+    setStatus("PENDING");
   }
 
   function submitRejection() {
@@ -169,6 +189,8 @@ export function ModerationActions({
   return (
     <div className="w-full">
       <div className="flex flex-wrap gap-2">
+        {children}
+
         {status !== "APPROVED" && (
           <button
             onClick={() => setStatus("APPROVED")}
@@ -184,7 +206,7 @@ export function ModerationActions({
           </button>
         )}
 
-        {status !== "REJECTED" && (
+        {status === "PENDING" && (
           <button
             onClick={() => setIsRejecting(true)}
             disabled={isBusy}
@@ -195,18 +217,33 @@ export function ModerationActions({
           </button>
         )}
 
-        <button
-          onClick={remove}
-          disabled={isBusy}
-          className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-500 border border-gray-300 rounded-lg hover:bg-gray-50 hover:text-red-600 hover:border-red-200 disabled:opacity-50 transition-[color,background-color,border-color] focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none min-h-[44px]"
-        >
-          {pendingAction === "delete" ? (
-            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Trash2 className="w-4 h-4" aria-hidden="true" />
-          )}
-          {t("admin.delete")}
-        </button>
+        {status === "APPROVED" ? (
+          <button
+            onClick={unpublish}
+            disabled={isBusy}
+            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 transition-colors focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none min-h-[44px]"
+          >
+            {pendingAction === "unpublish" ? (
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <EyeOff className="w-4 h-4" aria-hidden="true" />
+            )}
+            {t("admin.unpublish")}
+          </button>
+        ) : (
+          <button
+            onClick={remove}
+            disabled={isBusy}
+            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-500 border border-gray-300 rounded-lg hover:bg-gray-50 hover:text-red-600 hover:border-red-200 disabled:opacity-50 transition-[color,background-color,border-color] focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none min-h-[44px]"
+          >
+            {pendingAction === "delete" ? (
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+            )}
+            {t("admin.delete")}
+          </button>
+        )}
       </div>
 
       {error && (

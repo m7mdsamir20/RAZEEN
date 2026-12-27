@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
+import { deleteMediaFiles } from "@/lib/media-storage";
 import {
   ALLOWED_MIME_TYPES,
   MAX_FILE_SIZE,
@@ -28,7 +29,12 @@ export async function POST(
 
     const property = await prisma.property.findUnique({
       where: { id },
-      select: { id: true, userId: true, _count: { select: { images: true } } },
+      select: {
+        id: true,
+        userId: true,
+        _count: { select: { images: true } },
+        images: { orderBy: { order: "desc" }, take: 1, select: { order: true } },
+      },
     });
 
     if (!property) {
@@ -94,29 +100,41 @@ export async function POST(
     }
 
     // Process and persist.
-    const startOrder = property._count.images;
-    const created = [];
+    // Continue after the highest order, not the count: files can be removed
+    // while editing, and reusing a number would shuffle the gallery.
+    const startOrder = (property.images[0]?.order ?? -1) + 1;
+    const saved: { url: string; thumbnailUrl: string }[] = [];
 
-    for (let i = 0; i < buffers.length; i++) {
-      const { url, thumbnailUrl } = await processAndSaveImage(
-        buffers[i],
-        property.id,
-        startOrder + i
+    // All or nothing: a photo that fails to decode must not leave the ones
+    // before it on the listing, or sending the batch again would double them.
+    try {
+      for (const [index, buffer] of buffers.entries()) {
+        saved.push(
+          await processAndSaveImage(buffer, property.id, startOrder + index)
+        );
+      }
+
+      const images = await prisma.$transaction(
+        saved.map(({ url, thumbnailUrl }, index) =>
+          prisma.propertyImage.create({
+            data: {
+              propertyId: property.id,
+              url,
+              thumbnailUrl,
+              order: startOrder + index,
+            },
+          })
+        )
       );
 
-      const image = await prisma.propertyImage.create({
-        data: {
-          propertyId: property.id,
-          url,
-          thumbnailUrl,
-          order: startOrder + i,
-        },
-      });
-
-      created.push(image);
+      return NextResponse.json({ images }, { status: 201 });
+    } catch (error) {
+      await deleteMediaFiles(
+        property.id,
+        saved.flatMap((item) => [item.url, item.thumbnailUrl])
+      );
+      throw error;
     }
-
-    return NextResponse.json({ images: created }, { status: 201 });
   } catch (error) {
     console.error("POST /api/properties/[id]/images error:", error);
     return NextResponse.json(

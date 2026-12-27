@@ -7,7 +7,7 @@ import { after } from "next/server";
 import { notify } from "@/lib/notifications";
 
 /**
- * PATCH /api/admin/properties/[id] — approve or reject a listing.
+ * PATCH /api/admin/properties/[id] — approve, reject or take down a listing.
  * Rejecting requires a reason, which the publisher sees on "my listings".
  */
 export async function PATCH(
@@ -55,20 +55,23 @@ export async function PATCH(
 
     // Tell the publisher what happened. `after` keeps it off the response
     // path — a slow write must not hold up the moderator's click.
-    after(() =>
-      notify({
-        userId: property.userId,
-        type:
-          property.status === "APPROVED"
-            ? "PROPERTY_APPROVED"
-            : "PROPERTY_REJECTED",
-        params: { title: property.title },
-        link:
-          property.status === "APPROVED"
-            ? `/properties/${property.id}`
-            : "/my-listings",
-      })
-    );
+    // Going back to the queue is not a verdict, so it sends nothing.
+    if (property.status !== "PENDING") {
+      after(() =>
+        notify({
+          userId: property.userId,
+          type:
+            property.status === "APPROVED"
+              ? "PROPERTY_APPROVED"
+              : "PROPERTY_REJECTED",
+          params: { title: property.title },
+          link:
+            property.status === "APPROVED"
+              ? `/properties/${property.id}`
+              : "/my-listings",
+        })
+      );
+    }
 
     return NextResponse.json({ property });
   } catch (error) {

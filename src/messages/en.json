@@ -230,6 +230,8 @@
     "rejectReasonRequired": "A rejection reason is required",
     "confirmReject": "Confirm rejection",
     "confirmDelete": "Delete this item permanently?",
+    "unpublish": "Unpublish",
+    "confirmUnpublish": "This item will disappear from the site and return to the review queue. Continue?",
     "cancel": "Cancel",
     "filterAll": "All",
     "publisher": "Publisher",
@@ -549,6 +551,10 @@
     "notFound": "Listing not found",
     "notFoundDesc": "This listing does not exist or you cannot edit it.",
     "backToListings": "My listings",
+    "removeMedia": "Remove file {number}",
+    "restoreMedia": "Undo removing file {number}",
+    "willBeRemoved": "Removed on save",
+    "cover": "Cover",
     "pendingNote": "Your listing is under review — changes appear once approved."
   },
   "location": {

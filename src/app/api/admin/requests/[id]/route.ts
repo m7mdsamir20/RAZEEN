@@ -6,7 +6,7 @@ import { readJsonBody } from "@/lib/api";
 import { updatePropertyStatusSchema } from "@/lib/validations/property";
 
 /**
- * PATCH /api/admin/requests/[id] — approve or reject a property request.
+ * PATCH /api/admin/requests/[id] — approve, reject or take down a request.
  */
 export async function PATCH(
   request: NextRequest,
@@ -50,17 +50,20 @@ export async function PATCH(
       },
     });
 
-    after(() =>
-      notify({
-        userId: propertyRequest.userId,
-        type:
-          propertyRequest.status === "APPROVED"
-            ? "REQUEST_APPROVED"
-            : "REQUEST_REJECTED",
-        params: { title: propertyRequest.title },
-        link: "/requests",
-      })
-    );
+    // Going back to the queue is not a verdict, so it sends nothing.
+    if (propertyRequest.status !== "PENDING") {
+      after(() =>
+        notify({
+          userId: propertyRequest.userId,
+          type:
+            propertyRequest.status === "APPROVED"
+              ? "REQUEST_APPROVED"
+              : "REQUEST_REJECTED",
+          params: { title: propertyRequest.title },
+          link: "/requests",
+        })
+      );
+    }
 
     return NextResponse.json({ request: propertyRequest });
   } catch (error) {

@@ -10,7 +10,6 @@ import { REQUIRES_NAFATH_CLIENT } from "@/lib/features";
 import { FormField, Gate, FIELD_CLASS } from "@/components/ui/FormField";
 import {
   MediaUploader,
-  splitMedia,
   revokeMedia,
   type PendingMedia,
 } from "./MediaUploader";
@@ -30,6 +29,7 @@ import {
   type LocationValue,
 } from "@/components/location/LocationSelects";
 import { PROPERTY_TYPES } from "@/types";
+import { uploadPropertyMedia } from "@/lib/upload-property-media";
 import {
   PROPERTY_CATEGORIES,
   categoryLabelKey,
@@ -251,54 +251,14 @@ export function PropertyForm({
         return;
       }
 
-      // 2. Upload the media. Photos and clips arrive through one picker but
-      // are stored by two endpoints, so the mixed list is split here. Either
-      // side may legitimately be empty — the form only requires one of them.
+      // 2. Upload the media.
       setIsUploading(true);
 
-      const { images, videos } = splitMedia(media);
-      const propertyId = createData.property.id;
+      const upload = await uploadPropertyMedia(createData.property.id, media);
 
-      if (images.length > 0) {
-        const formData = new FormData();
-        images.forEach((img) => formData.append("images", img.file));
-
-        const uploadRes = await fetch(`/api/properties/${propertyId}/images`, {
-          method: "POST",
-          body: formData,
-        });
-
-        if (!uploadRes.ok) {
-          const uploadData = await uploadRes.json().catch(() => ({}));
-          setSubmitError(uploadData.error ?? t("common.error"));
-          return;
-        }
-      }
-
-      if (videos.length > 0) {
-        const videoData = new FormData();
-        videos.forEach((video, index) => {
-          videoData.append("videos", video.file);
-          videoData.append(`duration-${index}`, String(video.durationSec));
-          if (video.poster) {
-            videoData.append(
-              `poster-${index}`,
-              video.poster,
-              `poster-${index}.jpg`
-            );
-          }
-        });
-
-        const videoRes = await fetch(`/api/properties/${propertyId}/videos`, {
-          method: "POST",
-          body: videoData,
-        });
-
-        if (!videoRes.ok) {
-          const videoError = await videoRes.json().catch(() => ({}));
-          setSubmitError(videoError.error ?? t("common.error"));
-          return;
-        }
+      if (!upload.ok) {
+        setSubmitError(upload.error ?? t("common.error"));
+        return;
       }
 
       revokeMedia(media);

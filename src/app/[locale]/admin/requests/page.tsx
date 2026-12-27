@@ -15,6 +15,7 @@ import { Price } from "@/components/ui/Price";
 import { categoryLabelKey } from "@/lib/categories";
 import { ListingStatusBadge } from "@/components/property/ListingStatusBadge";
 import { ModerationActions } from "@/components/admin/ModerationActions";
+import { publisherName } from "@/lib/publisher";
 import { StatusFilter } from "@/components/admin/StatusFilter";
 
 const STATUS_OPTIONS = [
@@ -125,7 +126,8 @@ export default async function AdminRequestsPage({
                     ) : (
                       <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
                     )}
-                    {t("admin.publisher")}: {request.user.name} ·{" "}
+                    {t("admin.publisher")}:{" "}
+                    {publisherName(request, t("common.appName"))} ·{" "}
                     <span dir="ltr">{request.user.phone}</span>
                   </p>
                 </div>

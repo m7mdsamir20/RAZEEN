@@ -122,12 +122,19 @@ export const editPropertySchema = createPropertySchema
 
 export type EditPropertyInput = z.infer<typeof editPropertySchema>;
 
+/** Photos and videos to take off a listing. Capped well above what one holds. */
+export const removeMediaSchema = z.object({
+  imageIds: z.array(z.string().max(50)).max(50).default([]),
+  videoIds: z.array(z.string().max(50)).max(50).default([]),
+});
+
 // ============================================
 // تعديل حالة العقار (Admin)
 // ============================================
 export const updatePropertyStatusSchema = z
   .object({
-    status: z.enum(["APPROVED", "REJECTED"] as const),
+    // PENDING takes a live item down and puts it back in the review queue.
+    status: z.enum(PROPERTY_STATUSES),
     rejectionReason: z.string().max(500).optional(),
   })
   .refine(

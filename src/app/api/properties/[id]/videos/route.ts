@@ -5,6 +5,11 @@ import path from "node:path";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import {
+  deleteMediaFiles,
+  propertyMediaDir,
+  propertyMediaUrl,
+} from "@/lib/media-storage";
+import {
   ALLOWED_VIDEO_MIME_TYPES,
   MAX_VIDEOS_PER_PROPERTY,
   MAX_VIDEO_SECONDS,
@@ -34,7 +39,12 @@ export async function POST(
 
     const property = await prisma.property.findUnique({
       where: { id },
-      select: { id: true, userId: true, _count: { select: { videos: true } } },
+      select: {
+        id: true,
+        userId: true,
+        _count: { select: { videos: true } },
+        videos: { orderBy: { order: "desc" }, take: 1, select: { order: true } },
+      },
     });
 
     if (!property) {
@@ -111,38 +121,53 @@ export async function POST(
       accepted.push({ buffer, mime: detected, duration });
     }
 
-    const startOrder = property._count.videos;
-    const created = [];
+    // Continue after the highest order, not the count: files can be removed
+    // while editing, and reusing a number would shuffle the gallery.
+    const startOrder = (property.videos[0]?.order ?? -1) + 1;
+    const saved: { url: string; thumbnailUrl: string | null }[] = [];
 
-    for (const [index, item] of accepted.entries()) {
-      const { url } = await saveVideo(
-        item.buffer,
-        property.id,
-        startOrder + index,
-        item.mime
+    // All or nothing, so sending the batch again after a failure cannot
+    // double the clips that went through the first time.
+    try {
+      for (const [index, item] of accepted.entries()) {
+        const { url } = await saveVideo(
+          item.buffer,
+          property.id,
+          startOrder + index,
+          item.mime
+        );
+
+        const thumbnailUrl = await savePoster(
+          formData.get(`poster-${index}`),
+          property.id,
+          startOrder + index
+        );
+
+        saved.push({ url, thumbnailUrl });
+      }
+
+      const videos = await prisma.$transaction(
+        accepted.map((item, index) =>
+          prisma.propertyVideo.create({
+            data: {
+              propertyId: property.id,
+              ...saved[index],
+              sizeBytes: item.buffer.length,
+              durationSec: Math.round(item.duration) || null,
+              order: startOrder + index,
+            },
+          })
+        )
       );
 
-      const thumbnailUrl = await savePoster(
-        formData.get(`poster-${index}`),
+      return NextResponse.json({ videos }, { status: 201 });
+    } catch (error) {
+      await deleteMediaFiles(
         property.id,
-        startOrder + index
+        saved.flatMap((item) => [item.url, item.thumbnailUrl])
       );
-
-      const video = await prisma.propertyVideo.create({
-        data: {
-          propertyId: property.id,
-          url,
-          thumbnailUrl,
-          sizeBytes: item.buffer.length,
-          durationSec: Math.round(item.duration) || null,
-          order: startOrder + index,
-        },
-      });
-
-      created.push(video);
+      throw error;
     }
-
-    return NextResponse.json({ videos: created }, { status: 201 });
   } catch (error) {
     console.error("POST /api/properties/[id]/videos error:", error);
     return NextResponse.json(
@@ -164,8 +189,7 @@ async function savePoster(
   if (!(poster instanceof File) || poster.size === 0) return null;
 
   try {
-    const relativeDir = path.posix.join("uploads", "properties", propertyId);
-    const absoluteDir = path.join(process.cwd(), "public", relativeDir);
+    const absoluteDir = propertyMediaDir(propertyId);
     await mkdir(absoluteDir, { recursive: true });
 
     const buffer = Buffer.from(await poster.arrayBuffer());
@@ -177,7 +201,7 @@ async function savePoster(
     const fileName = `video-poster-${Date.now()}-${index}.webp`;
     await writeFile(path.join(absoluteDir, fileName), webp);
 
-    return `/${relativeDir}/${fileName}`;
+    return propertyMediaUrl(propertyId, fileName);
   } catch (error) {
     console.error("Video poster skipped:", error);
     return null;

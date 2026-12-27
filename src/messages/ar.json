@@ -230,6 +230,8 @@
     "rejectReasonRequired": "سبب الرفض مطلوب",
     "confirmReject": "تأكيد الرفض",
     "confirmDelete": "هل تريد حذف هذا العنصر نهائياً؟",
+    "unpublish": "إلغاء النشر",
+    "confirmUnpublish": "سيختفي هذا العنصر من الموقع ويعود إلى قائمة الانتظار. هل تريد المتابعة؟",
     "cancel": "إلغاء",
     "filterAll": "الكل",
     "publisher": "الناشر",
@@ -549,6 +551,10 @@
     "notFound": "الإعلان غير موجود",
     "notFoundDesc": "هذا الإعلان غير موجود أو لا تملك صلاحية تعديله.",
     "backToListings": "إعلاناتي",
+    "removeMedia": "حذف الملف {number}",
+    "restoreMedia": "التراجع عن حذف الملف {number}",
+    "willBeRemoved": "سيُحذف عند الحفظ",
+    "cover": "الغلاف",
     "pendingNote": "إعلانك قيد المراجعة — التعديلات ستظهر بعد الموافقة."
   },
   "location": {
