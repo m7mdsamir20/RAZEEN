@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { routing } from "@/i18n/routing";
+import { languageAlternates } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 /** Public routes that exist in both locales. */
@@ -14,16 +15,6 @@ const STATIC_PATHS = [
   { path: "/about", priority: 0.5, changeFrequency: "monthly" as const },
   { path: "/contact", priority: 0.5, changeFrequency: "monthly" as const },
 ];
-
-/**
- * Every locale of a page points at its siblings through `alternates.languages`,
- * so search engines treat them as translations rather than duplicates.
- */
-function languageAlternates(path: string) {
-  return Object.fromEntries(
-    routing.locales.map((locale) => [locale, `${SITE_URL}/${locale}${path}`])
-  );
-}
 
 /**
  * Generated per request rather than at build time.
@@ -41,7 +32,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const locale of routing.locales) {
       entries.push({
         url: `${SITE_URL}/${locale}${path}`,
-        lastModified: new Date(),
         changeFrequency,
         priority,
         alternates: { languages: languageAlternates(path) },
@@ -52,12 +42,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Approved listings only — pending and rejected ones are not public.
   // A database that is briefly unreachable costs the listing URLs, not the
   // whole sitemap: the static routes are still worth serving.
-  let properties: { id: string; updatedAt: Date }[] = [];
+  let properties: { id: string; updatedAt: Date; images: { url: string }[] }[] =
+    [];
 
   try {
     properties = await prisma.property.findMany({
       where: { status: "APPROVED", dealStatus: null },
-      select: { id: true, updatedAt: true },
+      select: {
+        id: true,
+        updatedAt: true,
+        images: { select: { url: true }, orderBy: { order: "asc" } },
+      },
       orderBy: { updatedAt: "desc" },
       take: 5000,
     });
@@ -73,6 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: property.updatedAt,
         changeFrequency: "weekly",
         priority: 0.8,
+        images: property.images.map((image) => `${SITE_URL}${image.url}`),
         alternates: { languages: languageAlternates(path) },
       });
     }

@@ -19,8 +19,8 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale });
 
-  const title = `${t("common.appName")} — ${t("home.heroTitle")}`;
-  const description = t("home.heroSubtitle");
+  const title = t("seo.homeTitle");
+  const description = t("seo.homeDescription");
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -30,13 +30,8 @@ export async function generateMetadata({
       template: "%s",
     },
     description,
-    alternates: {
-      canonical: `${SITE_URL}/${locale}`,
-      languages: {
-        ar: `${SITE_URL}/ar`,
-        en: `${SITE_URL}/en`,
-      },
-    },
+    // No canonical here: every page would inherit it and declare itself a
+    // copy of the home page. Pages set their own through `pageMetadata`.
     openGraph: {
       title,
       description,

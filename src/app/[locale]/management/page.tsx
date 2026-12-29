@@ -19,7 +19,7 @@ import {
   Headset,
 } from "lucide-react";
 import { ServiceLanding } from "@/components/landing/ServiceLanding";
-import { SITE_URL } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
 const CHALLENGE_ICONS = [
   Clock,
@@ -50,17 +50,13 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale });
 
-  return {
-    title: `${t("managementLanding.metaTitle")} — ${t("common.appName")}`,
+  return pageMetadata({
+    locale,
+    path: "/management",
+    title: `${t("seo.managementTitle")} — ${t("common.appName")}`,
     description: t("managementLanding.heroSubtitle"),
-    alternates: {
-      canonical: `${SITE_URL}/${locale}/management`,
-      languages: {
-        ar: `${SITE_URL}/ar/management`,
-        en: `${SITE_URL}/en/management`,
-      },
-    },
-  };
+    siteName: t("common.appName"),
+  });
 }
 
 export default async function ManagementLandingPage({

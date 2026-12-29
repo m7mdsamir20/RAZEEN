@@ -5,6 +5,7 @@ import { MapFilters } from "@/components/map/MapFilters";
 import { MapLegend } from "@/components/map/MapLegend";
 import { PropertyMap } from "@/components/map/PropertyMap";
 import { getMapProperties, parseMapQuery } from "@/lib/queries/map";
+import { pageMetadata } from "@/lib/seo";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -16,10 +17,13 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale });
 
-  return {
-    title: `${t("map.title")} — ${t("common.appName")}`,
-    description: t("map.subtitle"),
-  };
+  return pageMetadata({
+    locale,
+    path: "/map",
+    title: `${t("seo.mapTitle")} — ${t("common.appName")}`,
+    description: t("seo.mapDescription"),
+    siteName: t("common.appName"),
+  });
 }
 
 export default async function MapPage({

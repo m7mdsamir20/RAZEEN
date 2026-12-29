@@ -9,6 +9,7 @@ import {
   getPropertyRequests,
   parseRequestQuery,
 } from "@/lib/queries/requests";
+import { pageMetadata } from "@/lib/seo";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -20,10 +21,13 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale });
 
-  return {
-    title: `${t("requests.title")} — ${t("common.appName")}`,
-    description: t("requests.subtitle"),
-  };
+  return pageMetadata({
+    locale,
+    path: "/requests",
+    title: `${t("seo.requestsTitle")} — ${t("common.appName")}`,
+    description: t("seo.requestsDescription"),
+    siteName: t("common.appName"),
+  });
 }
 
 export default async function RequestsPage({

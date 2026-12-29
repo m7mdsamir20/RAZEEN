@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowLeft, Building2, FileText, Plus, Map } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -10,8 +11,28 @@ import { getFavoriteIds } from "@/lib/queries/account";
 import { PropertyCard } from "@/components/property/PropertyCard";
 import { RequestCard } from "@/components/request/RequestCard";
 import { PropertySearch } from "@/components/property/PropertySearch";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { pageMetadata } from "@/lib/seo";
+import { websiteSchema } from "@/lib/structured-data";
 
 const PREVIEW_COUNT = 6;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale });
+
+  return pageMetadata({
+    locale,
+    path: "",
+    title: t("seo.homeTitle"),
+    description: t("seo.homeDescription"),
+    siteName: t("common.appName"),
+  });
+}
 
 export default async function HomePage({
   params,
@@ -32,6 +53,12 @@ export default async function HomePage({
 
   return (
     <>
+      <JsonLd
+        data={websiteSchema(locale, t("common.appName"), [
+          t("seo.shortName"),
+          t("seo.otherLanguageName"),
+        ])}
+      />
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-gray-100">
         <Image

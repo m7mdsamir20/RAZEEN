@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { formatArea } from "@/lib/utils";
+import { discountedPrice, formatArea, formatPrice } from "@/lib/utils";
 import { Price, DiscountBadge } from "@/components/ui/Price";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { PropertyGallery } from "@/components/property/PropertyGallery";
@@ -36,6 +36,8 @@ import { publisherName } from "@/lib/publisher";
 import {
   listingDescription,
   listingDistrict,
+  listingMetaDescription,
+  listingMetaTitle,
   listingPlace,
   listingTitle,
 } from "@/lib/localized-listing";
@@ -71,8 +73,30 @@ export async function generateMetadata({
   const t = await getTranslations({ locale });
 
   const url = `${SITE_URL}/${locale}/properties/${id}`;
-  const title = listingTitle(property, locale);
-  const description = listingDescription(property, locale).slice(0, 160);
+  const place = {
+    category: t(categoryLabelKey(property.category)),
+    purpose: property.type,
+    // An untranslated district would put Arabic in the English title.
+    place:
+      locale === "ar" || property.districtEn
+        ? listingPlace(property, locale)
+        : cityLabelForName(property.city, locale),
+  };
+  const summary = t("seo.listingSummary", {
+    ...place,
+    area: formatArea(property.area, locale),
+    price: formatPrice(
+      discountedPrice(property.price, property.discountPercent),
+      locale
+    ),
+    period: property.type === "RENT" ? property.rentPeriod : "NONE",
+  });
+
+  const title = listingMetaTitle(property, locale, {
+    generated: t("seo.listingTitle", place),
+    place: place.place,
+  });
+  const description = listingMetaDescription(property, locale, summary);
 
   // Social platforms do not render SVG previews, so skip the placeholder and
   // fall back to the logo when a listing has no real photo yet.

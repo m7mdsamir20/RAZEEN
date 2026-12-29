@@ -947,5 +947,21 @@
     "noResults": "No results for “{term}”",
     "noResultsDesc": "Try fewer words, or clear the search to see every property.",
     "clearSearch": "Clear search"
+  },
+  "seo": {
+    "shortName": "Razeem",
+    "otherLanguageName": "رزيم العقارية",
+    "homeTitle": "Razeem Real Estate | Property for rent and sale in Eastern Province",
+    "homeDescription": "Browse property for rent and sale in Qatif, Jubail and across Saudi Arabia, with property marketing and management by Razeem Real Estate.",
+    "propertiesTitle": "Property for rent and sale in Saudi Arabia",
+    "propertiesDescription": "Apartments, shops, rooms and land for rent and sale. Search by city, district and price, and contact the advertiser directly on Razeem Real Estate.",
+    "mapTitle": "Map of property for rent and sale",
+    "mapDescription": "See property for rent and sale on the map, and tap any pin for the price, photos and details.",
+    "requestsTitle": "Property wanted to buy or rent",
+    "requestsDescription": "Requests from people looking to buy or rent across Saudi Arabia. If you have a match, contact the requester directly.",
+    "marketingTitle": "Property marketing for sale or rent",
+    "managementTitle": "Property management",
+    "listingTitle": "{category} {purpose, select, RENT {for rent} other {for sale}} in {place}",
+    "listingSummary": "{category} {purpose, select, RENT {for rent} other {for sale}} in {place}. {area}, {price}{period, select, MONTHLY { per month} YEARLY { per year} other {}}. Photos, map and contact details on Razeem Real Estate."
   }
 }

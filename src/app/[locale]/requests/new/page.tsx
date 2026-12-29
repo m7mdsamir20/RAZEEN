@@ -13,6 +13,8 @@ export async function generateMetadata({
   return {
     title: `${t("newRequest.title")} — ${t("common.appName")}`,
     description: t("newRequest.subtitle"),
+    // A form behind sign-in: nothing for a searcher to land on.
+    robots: { index: false, follow: true },
   };
 }
 

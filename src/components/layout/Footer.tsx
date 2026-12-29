@@ -3,7 +3,7 @@
 import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Mail, Phone, MapPin } from "lucide-react";
-import { CONTACT, localizedCity, localizedCountry } from "@/lib/site";
+import { CONTACT, fullAddress } from "@/lib/site";
 
 export function Footer() {
   const t = useTranslations();
@@ -115,9 +115,7 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>
-                  {localizedCity(locale)}، {localizedCountry(locale)}
-                </span>
+                <span>{fullAddress(locale)}</span>
               </li>
             </ul>
           </div>

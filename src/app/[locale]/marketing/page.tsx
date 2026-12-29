@@ -19,7 +19,7 @@ import {
   Repeat,
 } from "lucide-react";
 import { ServiceLanding } from "@/components/landing/ServiceLanding";
-import { SITE_URL } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
 const CHALLENGE_ICONS = [
   TrendingDown,
@@ -50,17 +50,13 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale });
 
-  return {
-    title: `${t("marketingLanding.metaTitle")} — ${t("common.appName")}`,
+  return pageMetadata({
+    locale,
+    path: "/marketing",
+    title: `${t("seo.marketingTitle")} — ${t("common.appName")}`,
     description: t("marketingLanding.heroSubtitle"),
-    alternates: {
-      canonical: `${SITE_URL}/${locale}/marketing`,
-      languages: {
-        ar: `${SITE_URL}/ar/marketing`,
-        en: `${SITE_URL}/en/marketing`,
-      },
-    },
-  };
+    siteName: t("common.appName"),
+  });
 }
 
 export default async function MarketingLandingPage({

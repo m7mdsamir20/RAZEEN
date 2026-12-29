@@ -4,7 +4,9 @@
  * Everything that renders contact information — footer, contact page,
  * JSON-LD — reads from here, so changing a value here updates the whole site.
  *
- * ⚠️ The address, coordinates and social links below are still placeholders.
+ * Only confirmed details belong here: the JSON-LD hands them to Google as
+ * facts about the company, so no street, map point or social account is
+ * listed until there is a real one.
  */
 
 /**
@@ -23,46 +25,25 @@ export const CONTACT = {
   /** Same number, formatted for display. */
   phoneDisplay: "+966 54 090 5350",
   whatsapp: "+966540905350",
-  /** Street and district only — city and country are appended separately. */
-  addressAr: "طريق الملك فهد، حي العليا",
-  addressEn: "King Fahd Road, Al Olaya",
-  postalCode: "12211",
-  cityAr: "الرياض",
-  cityEn: "Riyadh",
+  regionAr: "المنطقة الشرقية",
+  regionEn: "Eastern Province",
   countryAr: "المملكة العربية السعودية",
   countryEn: "Saudi Arabia",
-  /** Riyadh city centre — swap for the real office coordinates. */
-  latitude: 24.7136,
-  longitude: 46.6753,
   workingHoursAr: "الأحد – الخميس، 9 صباحاً – 6 مساءً",
   workingHoursEn: "Sunday – Thursday, 9am – 6pm",
-} as const;
-
-export const SOCIAL = {
-  x: "https://x.com/razeem",
-  instagram: "https://instagram.com/razeem",
-  linkedin: "https://linkedin.com/company/razeem",
 } as const;
 
 /** Founding year, shown in the footer copyright and the About page. */
 export const FOUNDED_YEAR = 2020;
 
-export function localizedAddress(locale: string): string {
-  return locale === "ar" ? CONTACT.addressAr : CONTACT.addressEn;
-}
-
-/** Street, district, city, postal code and country as one display line. */
+/** Region and country as one display line. */
 export function fullAddress(locale: string): string {
   const separator = locale === "ar" ? "، " : ", ";
-  return [
-    localizedAddress(locale),
-    `${localizedCity(locale)} ${CONTACT.postalCode}`,
-    localizedCountry(locale),
-  ].join(separator);
+  return [localizedRegion(locale), localizedCountry(locale)].join(separator);
 }
 
-export function localizedCity(locale: string): string {
-  return locale === "ar" ? CONTACT.cityAr : CONTACT.cityEn;
+export function localizedRegion(locale: string): string {
+  return locale === "ar" ? CONTACT.regionAr : CONTACT.regionEn;
 }
 
 export function localizedCountry(locale: string): string {

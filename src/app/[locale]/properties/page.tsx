@@ -7,6 +7,7 @@ import { PropertySearch } from "@/components/property/PropertySearch";
 import { getProperties, parsePropertyQuery } from "@/lib/queries/properties";
 import { getFavoriteIds } from "@/lib/queries/account";
 import { getSession } from "@/lib/session";
+import { pageMetadata } from "@/lib/seo";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -18,10 +19,13 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale });
 
-  return {
-    title: `${t("properties.title")} — ${t("common.appName")}`,
-    description: t("properties.subtitle"),
-  };
+  return pageMetadata({
+    locale,
+    path: "/properties",
+    title: `${t("seo.propertiesTitle")} — ${t("common.appName")}`,
+    description: t("seo.propertiesDescription"),
+    siteName: t("common.appName"),
+  });
 }
 
 export default async function PropertiesPage({

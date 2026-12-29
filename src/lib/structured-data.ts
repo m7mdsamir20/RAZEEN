@@ -1,10 +1,4 @@
-import {
-  CONTACT,
-  SITE_URL,
-  SOCIAL,
-  localizedAddress,
-  localizedCity,
-} from "@/lib/site";
+import { CONTACT, SITE_URL, localizedRegion } from "@/lib/site";
 
 /** Organisation schema for the site as a whole. */
 export function organizationSchema(locale: string, appName: string) {
@@ -18,17 +12,25 @@ export function organizationSchema(locale: string, appName: string) {
     telephone: CONTACT.phone,
     address: {
       "@type": "PostalAddress",
-      streetAddress: localizedAddress(locale),
-      addressLocality: localizedCity(locale),
-      postalCode: CONTACT.postalCode,
+      addressRegion: localizedRegion(locale),
       addressCountry: "SA",
     },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: CONTACT.latitude,
-      longitude: CONTACT.longitude,
-    },
-    sameAs: Object.values(SOCIAL),
+  };
+}
+
+/** Tells Google which name to show above the site's results. */
+export function websiteSchema(
+  locale: string,
+  appName: string,
+  alternateNames: string[]
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: appName,
+    alternateName: alternateNames,
+    url: `${SITE_URL}/`,
+    inLanguage: locale,
   };
 }
 
