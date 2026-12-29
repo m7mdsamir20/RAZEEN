@@ -15,6 +15,7 @@ import {
 import { Link } from "@/i18n/navigation";
 import { getAdminProperties } from "@/lib/queries/admin";
 import { formatArea } from "@/lib/utils";
+import { RentPeriodSuffix } from "@/components/property/RentPeriodSuffix";
 import { Price } from "@/components/ui/Price";
 import { categoryLabelKey } from "@/lib/categories";
 import { ListingStatusBadge } from "@/components/property/ListingStatusBadge";
@@ -132,7 +133,8 @@ export default async function AdminPropertiesPage({
                     )}
 
                     <p className="text-base font-bold text-primary mt-1">
-                      <Price amount={property.price} discountPercent={property.discountPercent} />
+                      <Price amount={property.price} discountPercent={property.discountPercent} />{" "}
+                      <RentPeriodSuffix type={property.type} rentPeriod={property.rentPeriod} />
                     </p>
 
                     <div className="flex flex-wrap items-center gap-3 mt-1.5 text-sm text-gray-500">

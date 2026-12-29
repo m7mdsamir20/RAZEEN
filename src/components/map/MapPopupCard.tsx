@@ -7,6 +7,8 @@ import { Link } from "@/i18n/navigation";
 import { MapPin, BedDouble, Bath, Maximize, ArrowLeft } from "lucide-react";
 import { formatArea } from "@/lib/utils";
 import { Price } from "@/components/ui/Price";
+import { listingPlace, listingTitle } from "@/lib/localized-listing";
+import { RentPeriodSuffix } from "@/components/property/RentPeriodSuffix";
 import { categoryColor, categoryLabelKey } from "@/lib/categories";
 import type { MapProperty } from "@/lib/queries/map";
 
@@ -49,17 +51,22 @@ export function MapPopupCard({ property }: { property: MapProperty }) {
       </div>
 
       <p className="text-base font-bold text-primary mb-0.5">
-        <Price amount={property.price} />
+        <Price amount={property.price} />{" "}
+        <RentPeriodSuffix
+          type={property.type}
+          rentPeriod={property.rentPeriod}
+          className="text-xs font-normal text-gray-500"
+        />
       </p>
 
       <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 mb-1.5">
-        {property.title}
+        {listingTitle(property, locale)}
       </h3>
 
       <p className="flex items-center gap-1 text-xs text-gray-500 mb-2">
         <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
         <span className="truncate">
-          {property.district}، {property.city}
+          {listingPlace(property, locale)}
         </span>
       </p>
 

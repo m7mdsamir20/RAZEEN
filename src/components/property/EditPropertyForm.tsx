@@ -18,10 +18,17 @@ import {
   type PendingMedia,
 } from "./MediaUploader";
 import {
+  EnglishFields,
+  englishFieldsFrom,
+  englishFieldsErrors,
+  englishFieldsPayload,
+  type EnglishFieldsValue,
+} from "./EnglishFields";
+import {
   LocationSelects,
   type LocationValue,
 } from "@/components/location/LocationSelects";
-import { PROPERTY_TYPES } from "@/types";
+import { PROPERTY_TYPES, RENT_PERIODS } from "@/types";
 import { uploadPropertyMedia } from "@/lib/upload-property-media";
 import {
   PROPERTY_CATEGORIES,
@@ -39,10 +46,13 @@ type Errors = Partial<Record<string, string>>;
 export interface EditableProperty {
   id: string;
   title: string;
+  titleEn: string | null;
   description: string;
+  descriptionEn: string | null;
   category: string;
   type: string;
   price: number;
+  rentPeriod: string;
   area: number;
   bedrooms: number;
   livingRooms: number;
@@ -51,6 +61,7 @@ export interface EditableProperty {
   region: string | null;
   city: string;
   district: string;
+  districtEn: string | null;
   status: string;
   whatsapp: string | null;
   ageYears: number | null;
@@ -76,9 +87,13 @@ export function EditPropertyForm({
 
   const [title, setTitle] = useState(property.title);
   const [description, setDescription] = useState(property.description);
+  const [english, setEnglish] = useState<EnglishFieldsValue>(() =>
+    englishFieldsFrom(property)
+  );
   const [category, setCategory] = useState(property.category);
   const [type, setType] = useState(property.type);
   const [price, setPrice] = useState(String(property.price));
+  const [rentPeriod, setRentPeriod] = useState(property.rentPeriod);
   const [area, setArea] = useState(String(property.area));
   const [rooms, setRooms] = useState<RoomCounts>(() =>
     roomCountsFrom(property)
@@ -175,6 +190,9 @@ export function EditPropertyForm({
     if (existingMedia.length > 0 && keptMedia.length + newMedia.length === 0)
       next.media = t("validation.mediaRequired");
 
+    for (const [field, key] of Object.entries(englishFieldsErrors(english)))
+      next[field] = t(key);
+
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -195,9 +213,11 @@ export function EditPropertyForm({
         body: JSON.stringify({
           title: title.trim(),
           description: description.trim(),
+          ...englishFieldsPayload(english),
           category,
           type,
           price: Number(price),
+          ...(type === "RENT" ? { rentPeriod } : {}),
           area: Number(area),
           ...roomCountsPayload(category, rooms),
           city: place.city.trim(),
@@ -308,13 +328,24 @@ export function EditPropertyForm({
         </div>
       </section>
 
+      <EnglishFields
+        idPrefix="edit-"
+        value={english}
+        onChange={setEnglish}
+        errors={errors}
+      />
+
       {/* Details */}
       <section className="bg-white border border-gray-200 rounded-2xl p-5">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">
           {t("newProperty.detailsSection")}
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div
+          className={`grid grid-cols-1 gap-4 ${
+            type === "RENT" ? "sm:grid-cols-3" : "sm:grid-cols-2"
+          }`}
+        >
           <FormField id="edit-price" label={t("property.price")} error={errors.price}>
             <input
               id="edit-price"
@@ -327,6 +358,23 @@ export function EditPropertyForm({
               aria-invalid={Boolean(errors.price)}
             />
           </FormField>
+
+          {type === "RENT" && (
+            <FormField id="edit-rentPeriod" label={t("property.rentPeriod")}>
+              <select
+                id="edit-rentPeriod"
+                value={rentPeriod}
+                onChange={(e) => setRentPeriod(e.target.value)}
+                className={FIELD_CLASS}
+              >
+                {RENT_PERIODS.map((value) => (
+                  <option key={value} value={value}>
+                    {t(`property.${value === "MONTHLY" ? "monthly" : "yearly"}`)}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+          )}
 
           <FormField id="edit-area" label={t("property.area")} error={errors.area}>
             <input

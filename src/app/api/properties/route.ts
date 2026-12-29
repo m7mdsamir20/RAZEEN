@@ -97,6 +97,10 @@ export async function POST(request: NextRequest) {
     const property = await prisma.property.create({
       data: {
         ...parsed.data,
+        // Blank English copy means "none", so readers fall back to the Arabic.
+        titleEn: parsed.data.titleEn || null,
+        descriptionEn: parsed.data.descriptionEn || null,
+        districtEn: parsed.data.districtEn || null,
         // Company listings skip review; user listings await admin approval.
         status: publisherType === "COMPANY" ? "APPROVED" : "PENDING",
         userId: session.userId,

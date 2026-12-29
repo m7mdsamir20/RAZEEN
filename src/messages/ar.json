@@ -124,6 +124,10 @@
     "room": "غرفة",
     "land": "أرض",
     "perYear": "سنوياً",
+    "perMonth": "شهرياً",
+    "rentPeriod": "مدة الإيجار",
+    "monthly": "شهري",
+    "yearly": "سنوي",
     "views": "مشاهدة",
     "publishedBy": "المعلن",
     "publishedAt": "تاريخ النشر",
@@ -168,6 +172,15 @@
     "tooLarge": "حجم الصورة يتجاوز {max} ميجابايت",
     "invalidType": "نوع الملف غير مدعوم — استخدم JPG أو PNG أو WebP",
     "uploading": "جاري رفع الصور..."
+  },
+  "englishFields": {
+    "section": "الإعلان بالإنجليزي (اختياري)",
+    "hint": "يظهر لمن يتصفح الموقع بالإنجليزي. إن تركته فارغاً يظهر له النص العربي.",
+    "title": "العنوان بالإنجليزي",
+    "description": "الوصف بالإنجليزي",
+    "district": "الحي بالإنجليزي",
+    "titlePlaceholder": "e.g. Luxury apartment in Al Narjis",
+    "districtPlaceholder": "e.g. Al Narjis"
   },
   "newProperty": {
     "title": "إضافة إعلان عقار",

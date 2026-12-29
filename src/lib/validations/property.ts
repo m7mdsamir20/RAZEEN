@@ -4,6 +4,7 @@ import {
   PROPERTY_TYPES,
   PROPERTY_STATUSES,
   PROPERTY_FACADES,
+  RENT_PERIODS,
   PUBLISHER_TYPES,
 } from "@/types";
 
@@ -21,8 +22,31 @@ export const createPropertySchema = z.object({
     .min(20, "Description must be at least 20 characters")
     .max(5000, "Description must be at most 5000 characters")
     .trim(),
+  // English copy is optional; an empty string means "none".
+  titleEn: z
+    .string()
+    .trim()
+    .min(5, "English title must be at least 5 characters")
+    .max(200, "English title must be at most 200 characters")
+    .optional()
+    .or(z.literal("")),
+  descriptionEn: z
+    .string()
+    .trim()
+    .min(20, "English description must be at least 20 characters")
+    .max(5000, "English description must be at most 5000 characters")
+    .optional()
+    .or(z.literal("")),
+  districtEn: z
+    .string()
+    .trim()
+    .max(100, "English district name too long")
+    .optional(),
   category: z.enum(PROPERTY_CATEGORIES),
   type: z.enum(PROPERTY_TYPES),
+  // Left to the database default (YEARLY) when omitted. A zod default would
+  // also fire on a partial edit and silently reset a monthly listing.
+  rentPeriod: z.enum(RENT_PERIODS).optional(),
   price: z
     .number()
     .positive("Price must be a positive number")

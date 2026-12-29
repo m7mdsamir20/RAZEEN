@@ -37,6 +37,7 @@ interface PropertySchemaInput {
   title: string;
   description: string;
   price: number;
+  rentPeriod: string;
   area: number;
   bedrooms: number;
   bathrooms: number;
@@ -74,6 +75,17 @@ export function propertySchema(
       price: property.price,
       priceCurrency: "SAR",
       availability: "https://schema.org/InStock",
+      // Without the period, a monthly rent reads as the price of the whole deal.
+      ...(property.type === "RENT"
+        ? {
+            priceSpecification: {
+              "@type": "UnitPriceSpecification",
+              price: property.price,
+              priceCurrency: "SAR",
+              unitCode: property.rentPeriod === "MONTHLY" ? "MON" : "ANN",
+            },
+          }
+        : {}),
       businessFunction:
         property.type === "RENT"
           ? "https://schema.org/LeaseOut"

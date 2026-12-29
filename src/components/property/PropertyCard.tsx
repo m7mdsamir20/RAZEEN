@@ -16,8 +16,10 @@ import {
 } from "lucide-react";
 import { formatArea } from "@/lib/utils";
 import { publisherName } from "@/lib/publisher";
+import { listingPlace, listingTitle } from "@/lib/localized-listing";
 import { Price, DiscountBadge } from "@/components/ui/Price";
 import { FavoriteButton } from "./FavoriteButton";
+import { RentPeriodSuffix } from "./RentPeriodSuffix";
 import { PropertyAgeBadge } from "./PropertyAgeBadge";
 import { DealStatusBadge } from "./DealStatusActions";
 import { facadeLabelKey } from "@/lib/property-facades";
@@ -47,6 +49,7 @@ export function PropertyCard({
     property.images[0]?.thumbnailUrl ?? property.videos?.[0]?.thumbnailUrl;
   const thumbnailUrl = imageFailed || !preview ? PLACEHOLDER : preview;
 
+  const title = listingTitle(property, locale);
   const isCompany = property.publisherType === "COMPANY";
 
   return (
@@ -64,7 +67,7 @@ export function PropertyCard({
             placeholder SVG through, which the optimizer refuses by default. */}
         <Image
           src={thumbnailUrl}
-          alt={property.title}
+          alt={title}
           fill
           unoptimized
           onError={() => setImageFailed(true)}
@@ -136,11 +139,10 @@ export function PropertyCard({
               originalClassName="text-sm"
             />
           </span>
-          {property.type === "RENT" && (
-            <span className="text-sm font-normal text-gray-500">
-              / {t("property.perYear")}
-            </span>
-          )}
+          <RentPeriodSuffix
+            type={property.type}
+            rentPeriod={property.rentPeriod}
+          />
           {property.discountPercent ? (
             <DiscountBadge discountPercent={property.discountPercent} />
           ) : null}
@@ -148,14 +150,14 @@ export function PropertyCard({
 
         {/* Title */}
         <h3 className="text-sm font-semibold text-gray-900 mb-2 line-clamp-1 group-hover:text-primary transition-colors">
-          {property.title}
+          {title}
         </h3>
 
         {/* Location */}
         <div className="flex items-center gap-1 text-sm text-gray-500 mb-2">
           <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">
-            {property.district}، {property.city}
+            {listingPlace(property, locale)}
           </span>
         </div>
 

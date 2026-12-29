@@ -64,11 +64,17 @@ model OtpSession {
 model Property {
   id              String   @id @default(cuid())
   title           String
-  description     String
+  description     String   @db.Text
+  /// English copy, optional. English pages fall back to the Arabic text when
+  /// these are null — read them through lib/localized-listing.ts.
+  titleEn         String?  @db.VarChar(200)
+  descriptionEn   String?  @db.Text
   /// One of PROPERTY_CATEGORIES in lib/property-categories.ts
   category        String
   type            String   // RENT | SALE
   price           Float
+  /// MONTHLY | YEARLY — what `price` covers. Meaningless for a sale.
+  rentPeriod      String   @default("YEARLY") @db.VarChar(20)
   area            Float
   /// Room counts. Which of these a listing is asked for depends on its
   /// category — see lib/property-categories.ts. Land has none of them.
@@ -95,12 +101,14 @@ model Property {
   region           String? // one of SAUDI_REGIONS
   city             String
   district         String
+  /// District name in English, optional like the other English copy.
+  districtEn       String?  @db.VarChar(100)
   latitude         Float?
   longitude        Float?
   /// Address text resolved from the map pin by reverse geocoding.
   formattedAddress String?
   /// Places API result cached as JSON so Google is queried once, not per visit.
-  nearbyPlaces     String?
+  nearbyPlaces     String?  @db.Text
 
   // --- Contact ---
   /// Saudi mobile for WhatsApp; falls back to the publisher's phone when unset.

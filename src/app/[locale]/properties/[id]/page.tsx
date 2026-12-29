@@ -33,6 +33,14 @@ import { facadeLabelKey } from "@/lib/property-facades";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_URL } from "@/lib/site";
 import { publisherName } from "@/lib/publisher";
+import {
+  listingDescription,
+  listingDistrict,
+  listingPlace,
+  listingTitle,
+} from "@/lib/localized-listing";
+import { cityLabelForName } from "@/lib/saudi-locations";
+import { RentPeriodSuffix } from "@/components/property/RentPeriodSuffix";
 import { propertySchema, breadcrumbSchema } from "@/lib/structured-data";
 import { getSimilarProperties } from "@/lib/queries/properties";
 import { categoryLabelKey } from "@/lib/property-categories";
@@ -63,7 +71,8 @@ export async function generateMetadata({
   const t = await getTranslations({ locale });
 
   const url = `${SITE_URL}/${locale}/properties/${id}`;
-  const description = property.description.slice(0, 160);
+  const title = listingTitle(property, locale);
+  const description = listingDescription(property, locale).slice(0, 160);
 
   // Social platforms do not render SVG previews, so skip the placeholder and
   // fall back to the logo when a listing has no real photo yet.
@@ -71,7 +80,7 @@ export async function generateMetadata({
   const image = photo ? `${SITE_URL}${photo.url}` : `${SITE_URL}/logo.png`;
 
   return {
-    title: `${property.title} — ${t("common.appName")}`,
+    title: `${title} — ${t("common.appName")}`,
     description,
     alternates: {
       canonical: url,
@@ -81,16 +90,16 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: property.title,
+      title,
       description,
       url,
       type: "website",
-      images: [{ url: image, alt: property.title }],
+      images: [{ url: image, alt: title }],
       locale: locale === "ar" ? "ar_SA" : "en_US",
     },
     twitter: {
       card: "summary_large_image",
-      title: property.title,
+      title,
       description,
       images: [image],
     },
@@ -110,6 +119,10 @@ export default async function PropertyDetailPage({
   ]);
 
   if (!property) notFound();
+
+  const title = listingTitle(property, locale);
+  const description = listingDescription(property, locale);
+  const placeLabel = listingPlace(property, locale);
 
   const isFavorite = session.userId
     ? (await prisma.favorite.findUnique({
@@ -133,13 +146,25 @@ export default async function PropertyDetailPage({
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-6 sm:py-8">
-      <JsonLd data={propertySchema(property, locale, t("common.appName"))} />
+      <JsonLd
+        data={propertySchema(
+          {
+            ...property,
+            title,
+            description,
+            city: cityLabelForName(property.city, locale),
+            district: listingDistrict(property, locale),
+          },
+          locale,
+          t("common.appName")
+        )}
+      />
       <JsonLd
         data={breadcrumbSchema(
           [
             { name: t("nav.home"), path: "" },
             { name: t("nav.properties"), path: "/properties" },
-            { name: property.title, path: `/properties/${property.id}` },
+            { name: title, path: `/properties/${property.id}` },
           ],
           locale
         )}
@@ -168,7 +193,7 @@ export default async function PropertyDetailPage({
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 lg:gap-8">
         {/* Main column */}
         <div>
-          <PropertyGallery images={property.images} title={property.title} />
+          <PropertyGallery images={property.images} title={title} />
 
           {/* Title + location */}
           <div className="mt-5">
@@ -203,7 +228,7 @@ export default async function PropertyDetailPage({
 
             <div className="flex items-start justify-between gap-3 mb-2">
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-                {property.title}
+                {title}
               </h1>
               {isFavorite !== null && (
                 <div className="shrink-0 pt-1">
@@ -219,7 +244,7 @@ export default async function PropertyDetailPage({
             <div className="flex flex-wrap items-center gap-4 text-base text-gray-500">
               <span className="flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
-                {property.district}، {property.city}
+                {placeLabel}
               </span>
               <span className="flex items-center gap-1.5">
                 <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -332,7 +357,7 @@ export default async function PropertyDetailPage({
               {t("property.description")}
             </h2>
             <p className="text-base text-gray-600 leading-relaxed whitespace-pre-line">
-              {property.description}
+              {description}
             </p>
           </section>
 
@@ -364,7 +389,7 @@ export default async function PropertyDetailPage({
               </h2>
               <p className="flex items-center gap-1.5 text-base text-gray-600 mb-3">
                 <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
-                {property.district}، {property.city}
+                {placeLabel}
               </p>
               <PropertyMap
                 compact
@@ -373,14 +398,17 @@ export default async function PropertyDetailPage({
                   {
                     id: property.id,
                     title: property.title,
+                    titleEn: property.titleEn,
                     category: property.category,
                     type: property.type,
                     price: property.price,
+                    rentPeriod: property.rentPeriod,
                     area: property.area,
                     bedrooms: property.bedrooms,
                     bathrooms: property.bathrooms,
                     city: property.city,
                     district: property.district,
+                    districtEn: property.districtEn,
                     latitude: property.latitude,
                     longitude: property.longitude,
                     publisherType: property.publisherType,
@@ -435,7 +463,11 @@ export default async function PropertyDetailPage({
             </div>
             {property.type === "RENT" && (
               <p className="text-sm text-gray-500 mb-4">
-                / {t("property.perYear")}
+                <RentPeriodSuffix
+                  type={property.type}
+                  rentPeriod={property.rentPeriod}
+                  className=""
+                />
               </p>
             )}
 
@@ -468,12 +500,14 @@ export default async function PropertyDetailPage({
             <dl className="space-y-2 text-base">
               <div className="flex justify-between gap-2">
                 <dt className="text-gray-500">{t("property.city")}</dt>
-                <dd className="font-medium text-gray-900">{property.city}</dd>
+                <dd className="font-medium text-gray-900">
+                  {cityLabelForName(property.city, locale)}
+                </dd>
               </div>
               <div className="flex justify-between gap-2">
                 <dt className="text-gray-500">{t("property.district")}</dt>
                 <dd className="font-medium text-gray-900">
-                  {property.district}
+                  {listingDistrict(property, locale)}
                 </dd>
               </div>
             </dl>

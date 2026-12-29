@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   APIProvider,
   Map,
@@ -15,6 +15,7 @@ import {
 import { Loader2, Crosshair, SearchX } from "lucide-react";
 import { useMapsAuthFailure } from "@/hooks/useMapsAuthFailure";
 import { categoryColor, categoryBorderColor } from "@/lib/categories";
+import { listingTitle } from "@/lib/localized-listing";
 import { MapPopupCard } from "./MapPopupCard";
 import { MapUnavailable } from "./MapUnavailable";
 import { MapErrorBoundary } from "./MapErrorBoundary";
@@ -62,6 +63,7 @@ function MapCanvas({
   compact: boolean;
 }) {
   const t = useTranslations();
+  const locale = useLocale();
   const status = useApiLoadingStatus();
   // The library never sets AUTH_FAILURE itself — see useMapsAuthFailure.
   const authFailed = useMapsAuthFailure();
@@ -129,7 +131,7 @@ function MapCanvas({
           <AdvancedMarker
             key={property.id}
             position={{ lat: property.latitude, lng: property.longitude }}
-            title={property.title}
+            title={listingTitle(property, locale)}
             onClick={() => setSelectedId(property.id)}
           >
             <Pin

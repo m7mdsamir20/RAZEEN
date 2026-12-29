@@ -124,6 +124,10 @@
     "room": "Room",
     "land": "Land",
     "perYear": "year",
+    "perMonth": "month",
+    "rentPeriod": "Rent period",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
     "views": "views",
     "publishedBy": "Advertiser",
     "publishedAt": "Published",
@@ -168,6 +172,15 @@
     "tooLarge": "Image exceeds {max}MB",
     "invalidType": "Unsupported file type — use JPG, PNG or WebP",
     "uploading": "Uploading images..."
+  },
+  "englishFields": {
+    "section": "English version (optional)",
+    "hint": "Shown to visitors browsing in English. If left blank, they see the Arabic text.",
+    "title": "Title in English",
+    "description": "Description in English",
+    "district": "District in English",
+    "titlePlaceholder": "e.g. Luxury apartment in Al Narjis",
+    "districtPlaceholder": "e.g. Al Narjis"
   },
   "newProperty": {
     "title": "Add a property listing",

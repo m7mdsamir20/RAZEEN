@@ -80,6 +80,9 @@ export async function getProperties(query: PropertyQuery) {
     where.OR = [
       { title: { contains: query.q } },
       { description: { contains: query.q } },
+      { titleEn: { contains: query.q } },
+      { descriptionEn: { contains: query.q } },
+      { districtEn: { contains: query.q } },
       { city: { contains: query.q } },
       { district: { contains: query.q } },
     ];
@@ -145,6 +148,7 @@ export async function getSimilarProperties(
     city: string;
     district: string;
     price: number;
+    rentPeriod: string;
   },
   limit = 3
 ) {
@@ -172,7 +176,14 @@ export async function getSimilarProperties(
   };
 
   const tiers = [
-    { ...base, category: property.category, district: property.district, price: priceBand },
+    // Prices only compare within one rent period: 1,500 a month is not 1,500 a year.
+    {
+      ...base,
+      category: property.category,
+      district: property.district,
+      rentPeriod: property.rentPeriod,
+      price: priceBand,
+    },
     { ...base, category: property.category, city: property.city },
     ...(property.region
       ? [{ ...base, category: property.category, region: property.region }]

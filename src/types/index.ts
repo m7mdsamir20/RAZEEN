@@ -31,6 +31,9 @@ export {
   type PropertyCategory,
 } from "@/lib/property-categories";
 export const PROPERTY_TYPES = ["RENT", "SALE"] as const;
+/** What a rental price covers. */
+export type RentPeriod = "MONTHLY" | "YEARLY";
+export const RENT_PERIODS = ["MONTHLY", "YEARLY"] as const;
 export const PROPERTY_STATUSES = ["PENDING", "APPROVED", "REJECTED"] as const;
 
 /**

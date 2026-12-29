@@ -333,6 +333,13 @@ export function regionLabelForValue(value: string, locale: string): string {
   return region ? regionLabel(region, locale) : value;
 }
 
+/** Localised label for a stored (Arabic) city name, falling back to it. */
+export function cityLabelForName(name: string, locale: string): string {
+  if (locale === "ar") return name;
+  const city = regionForCity(name)?.cities.find((c) => c.ar === name);
+  return city?.en ?? name;
+}
+
 /** Localised city label. */
 export function cityLabel(
   city: { ar: string; en: string },

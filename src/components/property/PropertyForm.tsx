@@ -25,10 +25,17 @@ import {
   type ExtraFieldsValue,
 } from "./PropertyExtraFields";
 import {
+  EnglishFields,
+  EMPTY_ENGLISH_FIELDS,
+  englishFieldsErrors,
+  englishFieldsPayload,
+  type EnglishFieldsValue,
+} from "./EnglishFields";
+import {
   LocationSelects,
   type LocationValue,
 } from "@/components/location/LocationSelects";
-import { PROPERTY_TYPES } from "@/types";
+import { PROPERTY_TYPES, RENT_PERIODS } from "@/types";
 import { uploadPropertyMedia } from "@/lib/upload-property-media";
 import {
   PROPERTY_CATEGORIES,
@@ -74,9 +81,12 @@ export function PropertyForm({
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [english, setEnglish] =
+    useState<EnglishFieldsValue>(EMPTY_ENGLISH_FIELDS);
   const [category, setCategory] = useState<string>("RESIDENTIAL_APARTMENT");
   const [type, setType] = useState<string>("RENT");
   const [price, setPrice] = useState("");
+  const [rentPeriod, setRentPeriod] = useState<string>("YEARLY");
   const [area, setArea] = useState("");
   const [rooms, setRooms] = useState<RoomCounts>(EMPTY_ROOM_COUNTS);
   const [place, setPlace] = useState<LocationValue>({
@@ -162,9 +172,11 @@ export function PropertyForm({
   function resetForm() {
     setTitle("");
     setDescription("");
+    setEnglish(EMPTY_ENGLISH_FIELDS);
     setCategory("RESIDENTIAL_APARTMENT");
     setType("RENT");
     setPrice("");
+    setRentPeriod("YEARLY");
     setArea("");
     setRooms(EMPTY_ROOM_COUNTS);
     setPlace({ region: "", city: "", district: "" });
@@ -207,6 +219,9 @@ export function PropertyForm({
     // One photo or one video is enough — the listing just needs something to show.
     if (media.length === 0) next.media = t("validation.mediaRequired");
 
+    for (const [field, key] of Object.entries(englishFieldsErrors(english)))
+      next[field] = t(key);
+
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -227,9 +242,11 @@ export function PropertyForm({
         body: JSON.stringify({
           title: title.trim(),
           description: description.trim(),
+          ...englishFieldsPayload(english),
           category,
           type,
           price: Number(price),
+          ...(type === "RENT" ? { rentPeriod } : {}),
           area: Number(area),
           ...roomCountsPayload(category, rooms),
           city: place.city.trim(),
@@ -351,13 +368,19 @@ export function PropertyForm({
         </div>
       </section>
 
+      <EnglishFields value={english} onChange={setEnglish} errors={errors} />
+
       {/* Details */}
       <section className="bg-white border border-gray-200 rounded-2xl p-5">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">
           {t("newProperty.detailsSection")}
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div
+          className={`grid grid-cols-1 gap-4 ${
+            type === "RENT" ? "sm:grid-cols-3" : "sm:grid-cols-2"
+          }`}
+        >
           <FormField id="price" label={t("property.price")} error={errors.price}>
             <input
               id="price"
@@ -371,6 +394,23 @@ export function PropertyForm({
               aria-invalid={Boolean(errors.price)}
             />
           </FormField>
+
+          {type === "RENT" && (
+            <FormField id="rentPeriod" label={t("property.rentPeriod")}>
+              <select
+                id="rentPeriod"
+                value={rentPeriod}
+                onChange={(e) => setRentPeriod(e.target.value)}
+                className={FIELD_CLASS}
+              >
+                {RENT_PERIODS.map((value) => (
+                  <option key={value} value={value}>
+                    {t(`property.${value === "MONTHLY" ? "monthly" : "yearly"}`)}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+          )}
 
           <FormField id="area" label={t("property.area")} error={errors.area}>
             <input

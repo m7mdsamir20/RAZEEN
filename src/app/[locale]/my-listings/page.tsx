@@ -15,6 +15,8 @@ import { Link } from "@/i18n/navigation";
 import { getSession } from "@/lib/session";
 import { getUserListings } from "@/lib/queries/account";
 import { formatArea } from "@/lib/utils";
+import { listingPlace, listingTitle } from "@/lib/localized-listing";
+import { RentPeriodSuffix } from "@/components/property/RentPeriodSuffix";
 import { Price } from "@/components/ui/Price";
 import { Gate } from "@/components/ui/FormField";
 import { SignInButton } from "@/components/auth/SignInButton";
@@ -137,17 +139,18 @@ export default async function MyListingsPage({
                   </div>
 
                   <h2 className="text-base font-semibold text-gray-900 truncate">
-                    {listing.title}
+                    {listingTitle(listing, locale)}
                   </h2>
 
                   <p className="text-base font-bold text-primary mt-1">
-                    <Price amount={listing.price} discountPercent={listing.discountPercent} />
+                    <Price amount={listing.price} discountPercent={listing.discountPercent} />{" "}
+                    <RentPeriodSuffix type={listing.type} rentPeriod={listing.rentPeriod} />
                   </p>
 
                   <div className="flex flex-wrap items-center gap-3 mt-1.5 text-sm text-gray-500">
                     <span className="flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-                      {listing.district}، {listing.city}
+                      {listingPlace(listing, locale)}
                     </span>
                     <span className="flex items-center gap-1">
                       <Maximize className="w-3.5 h-3.5" aria-hidden="true" />

@@ -16,6 +16,7 @@ import {
 import { Link } from "@/i18n/navigation";
 import { getAdminOverview } from "@/lib/queries/admin";
 import { publisherName } from "@/lib/publisher";
+import { RentPeriodSuffix } from "@/components/property/RentPeriodSuffix";
 import { Price } from "@/components/ui/Price";
 
 export async function generateMetadata({
@@ -213,7 +214,8 @@ export default async function AdminOverviewPage({
                   </p>
                 </div>
                 <span className="text-sm font-semibold text-primary shrink-0">
-                  <Price amount={property.price} />
+                  <Price amount={property.price} />{" "}
+                  <RentPeriodSuffix type={property.type} rentPeriod={property.rentPeriod} />
                 </span>
               </li>
             ))}
