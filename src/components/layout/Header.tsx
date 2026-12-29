@@ -23,7 +23,7 @@ const NAV_LINKS = [
   { href: "/", label: "nav.home" },
   { href: "/properties", label: "nav.properties" },
   { href: "/map", label: "nav.map" },
-  { href: "/requests", label: "nav.requests" },
+  { href: "/requests", label: "nav.requestsShort" },
   // Public service pages — site-wide links so they are discoverable and
   // crawlable, unlike the links inside the services dialog.
   { href: "/marketing", label: "nav.marketing" },
@@ -73,12 +73,12 @@ export function Header() {
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+            <nav className="hidden xl:flex items-center gap-1" aria-label="Main navigation">
               {NAV_LINKS.map(({ href, label }) => (
                 <Link
                   key={href}
                   href={href}
-                  className="px-3 py-2 text-sm font-medium text-gray-600 hover:text-primary rounded-lg hover:bg-gray-50 transition-colors min-h-[44px] flex items-center"
+                  className="px-3 py-2 text-sm font-medium text-gray-600 hover:text-primary rounded-lg hover:bg-gray-50 transition-colors min-h-[44px] flex items-center whitespace-nowrap"
                 >
                   {t(label)}
                 </Link>
@@ -86,7 +86,7 @@ export function Header() {
             </nav>
 
             {/* Desktop Actions */}
-            <div className="hidden lg:flex items-center gap-2" aria-live="polite">
+            <div className="hidden xl:flex items-center gap-2" aria-live="polite">
               {isLoading ? (
                 <div className="w-8 h-8 flex items-center justify-center">
                   <Loader2 className="w-5 h-5 animate-spin text-gray-400" aria-hidden="true" />
@@ -134,7 +134,7 @@ export function Header() {
             </div>
 
             {/* Mobile: language + hamburger */}
-            <div className="flex lg:hidden items-center gap-1">
+            <div className="flex xl:hidden items-center gap-1">
               {session.isLoggedIn ? <NotificationBell /> : null}
               <LanguageSwitcher />
               <button
@@ -155,7 +155,7 @@ export function Header() {
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden border-t border-gray-100 bg-white">
+          <div className="xl:hidden border-t border-gray-100 bg-white">
             <nav className="max-w-7xl mx-auto px-4 py-3 space-y-1">
               {NAV_LINKS.map(({ href, label }) => (
                 <Link

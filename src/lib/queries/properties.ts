@@ -62,6 +62,37 @@ export function parsePropertyQuery(
 }
 
 /**
+ * Ids of the live listings containing `term` in any field a person would think
+ * to type into a search box. The columns' collation is case-insensitive.
+ *
+ * Raw SQL rather than Prisma's `contains`, which compiles to
+ * `LIKE CONCAT('%', ?, '%')`. On the hosting's MariaDB the bound value can get
+ * a different collation from the literals around it (MDEV-40911), and joining
+ * the two fails with error 1267. Binding the finished pattern leaves nothing
+ * to join, so the column's own collation decides.
+ */
+async function findIdsMatching(term: string): Promise<string[]> {
+  // A typed % or _ means itself, not "match anything".
+  const pattern = `%${term.replace(/[\\%_]/g, "\\$&")}%`;
+
+  const rows = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT id FROM Property
+    WHERE status = 'APPROVED'
+      AND dealStatus IS NULL
+      AND (
+        title LIKE ${pattern}
+        OR description LIKE ${pattern}
+        OR titleEn LIKE ${pattern}
+        OR descriptionEn LIKE ${pattern}
+        OR districtEn LIKE ${pattern}
+        OR city LIKE ${pattern}
+        OR district LIKE ${pattern}
+      )`;
+
+  return rows.map((row) => row.id);
+}
+
+/**
  * Fetch one page of approved properties. Returns `limit` items plus the
  * cursor for the next page (null when the last page has been reached).
  */
@@ -74,18 +105,10 @@ export async function getProperties(query: PropertyQuery) {
     dealStatus: null,
   };
 
-  // Matches any of the fields a person would think to type into a search box.
-  // MySQL's default collation is case-insensitive, so `contains` is enough.
   if (query.q) {
-    where.OR = [
-      { title: { contains: query.q } },
-      { description: { contains: query.q } },
-      { titleEn: { contains: query.q } },
-      { descriptionEn: { contains: query.q } },
-      { districtEn: { contains: query.q } },
-      { city: { contains: query.q } },
-      { district: { contains: query.q } },
-    ];
+    const ids = await findIdsMatching(query.q);
+    if (ids.length === 0) return { items: [], nextCursor: null };
+    where.id = { in: ids };
   }
 
   if (query.category) where.category = query.category;

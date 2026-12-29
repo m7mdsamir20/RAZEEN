@@ -193,7 +193,11 @@ export default async function PropertyDetailPage({
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 lg:gap-8">
         {/* Main column */}
         <div>
-          <PropertyGallery images={property.images} title={title} />
+          <PropertyGallery
+            images={property.images}
+            videos={property.videos}
+            title={title}
+          />
 
           {/* Title + location */}
           <div className="mt-5">
@@ -360,26 +364,6 @@ export default async function PropertyDetailPage({
               {description}
             </p>
           </section>
-
-          {property.videos.length > 0 && (
-            <section className="mt-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-3">
-                {t("video.sectionTitle")}
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {property.videos.map((video) => (
-                  <video
-                    key={video.id}
-                    src={video.url}
-                    poster={video.thumbnailUrl ?? undefined}
-                    controls
-                    preload="metadata"
-                    className="w-full aspect-video rounded-xl bg-gray-900 object-cover border border-gray-200"
-                  />
-                ))}
-              </div>
-            </section>
-          )}
 
           {/* Location — only when the listing was geocoded */}
           {property.latitude !== null && property.longitude !== null && (

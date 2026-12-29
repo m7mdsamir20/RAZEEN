@@ -5,6 +5,18 @@ import { propertyMediaDir, propertyMediaUrl } from "@/lib/media-storage";
 
 export const MAX_IMAGES_PER_PROPERTY = 10;
 export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+
+/**
+ * Longest side of a stored photo. The same limit applies both ways round:
+ * most photos come upright from a phone, and a lower limit on height alone
+ * would leave them far narrower than the gallery shows them.
+ */
+const FULL_MAX_SIDE = 2048;
+const FULL_QUALITY = 90;
+/** Cards are up to ~480px wide, so this stays sharp on 2x screens. */
+const THUMB_SIZE = { width: 960, height: 720 };
+const THUMB_QUALITY = 84;
+
 export const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 // Magic-number signatures — the declared MIME type is attacker-controlled.
@@ -145,7 +157,7 @@ async function toWatermarkedWebp(
   quality: number
 ): Promise<Buffer> {
   const encode = (pipeline: Sharp) =>
-    pipeline.webp({ quality }).toBuffer();
+    pipeline.webp({ quality, smartSubsample: true }).toBuffer();
 
   try {
     const { width, height } = await image.metadata();
@@ -175,6 +187,21 @@ async function toWatermarkedWebp(
   }
 }
 
+/**
+ * Run a pipeline and carry on from its raw pixels. A plain `toBuffer()` would
+ * re-encode to the upload's own format here, so a JPEG would lose quality
+ * once more before the WebP step.
+ */
+async function toPixels(pipeline: Sharp): Promise<Sharp> {
+  const { data, info } = await pipeline
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  return sharp(data, {
+    raw: { width: info.width, height: info.height, channels: info.channels },
+  });
+}
+
 export interface ProcessedImage {
   url: string;
   thumbnailUrl: string;
@@ -202,25 +229,21 @@ export async function processAndSaveImage(
   const source = sharp(buffer).rotate();
 
   // Resize before watermarking so the logo is measured against the final size.
-  const [fullResized, thumbResized] = await Promise.all([
-    source
-      .clone()
-      .resize({
-        width: 1600,
-        height: 1200,
+  const [full, thumb] = await Promise.all([
+    toPixels(
+      source.clone().resize({
+        width: FULL_MAX_SIDE,
+        height: FULL_MAX_SIDE,
         fit: "inside",
         withoutEnlargement: true,
       })
-      .toBuffer(),
-    source
-      .clone()
-      .resize({ width: 600, height: 450, fit: "cover" })
-      .toBuffer(),
+    ),
+    toPixels(source.clone().resize({ ...THUMB_SIZE, fit: "cover" })),
   ]);
 
   const [fullBuffer, thumbBuffer] = await Promise.all([
-    toWatermarkedWebp(sharp(fullResized), 82),
-    toWatermarkedWebp(sharp(thumbResized), 75),
+    toWatermarkedWebp(full, FULL_QUALITY),
+    toWatermarkedWebp(thumb, THUMB_QUALITY),
   ]);
 
   await Promise.all([

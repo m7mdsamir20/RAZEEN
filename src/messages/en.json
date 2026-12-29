@@ -24,10 +24,11 @@
     "properties": "Properties",
     "map": "Map",
     "requests": "Requested Properties",
+    "requestsShort": "Requests",
     "about": "About Us",
     "contact": "Contact Us",
-    "management": "Property management",
-    "marketing": "Property marketing"
+    "management": "Management",
+    "marketing": "Marketing"
   },
   "auth": {
     "login": "Login",
@@ -514,7 +515,7 @@
     "newBadge": "New"
   },
   "services": {
-    "trigger": "Request a service",
+    "trigger": "Request service",
     "title": "Choose the service you need",
     "subtitle": "Pick what you want to do and we'll take you to the right page",
     "addListing": "Add a property listing",
@@ -592,7 +593,6 @@
     "tooLong": "Video is longer than {max} minutes",
     "invalidType": "Unsupported file type — use MP4 or WebM",
     "undecodable": "Could not read this video — check the file is intact",
-    "sectionTitle": "Property videos",
     "watchVideo": "Watch video"
   },
   "nearby": {

@@ -52,7 +52,7 @@ export function ServiceMenu({ className = "" }: { className?: string }) {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/90 transition-colors focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none min-h-[44px] ${className}`}
+        className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/90 transition-colors focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none min-h-[44px] whitespace-nowrap ${className}`}
       >
         <Sparkles className="w-4 h-4" aria-hidden="true" />
         {t("services.trigger")}

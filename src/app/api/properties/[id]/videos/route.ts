@@ -194,8 +194,14 @@ async function savePoster(
 
     const buffer = Buffer.from(await poster.arrayBuffer());
     const webp = await sharp(buffer)
-      .resize({ width: 600, height: 450, fit: "cover" })
-      .webp({ quality: 75 })
+      // Uncropped: the gallery shows it in the clip's own shape until it plays.
+      .resize({
+        width: 1600,
+        height: 1600,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 82 })
       .toBuffer();
 
     const fileName = `video-poster-${Date.now()}-${index}.webp`;
