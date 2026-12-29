@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
-import { Mail, Phone, MessageCircle, MapPin, Clock } from "lucide-react";
+import { Mail, Phone, MessageCircle, MapPin } from "lucide-react";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { CONTACT, SITE_URL, fullAddress, localizedHours } from "@/lib/site";
+import { CONTACT, SITE_URL, fullAddress } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -65,13 +65,6 @@ export default async function ContactPage({
       Icon: MapPin,
       label: t("contact.address"),
       value: fullAddress(locale),
-      href: null,
-      ltr: false,
-    },
-    {
-      Icon: Clock,
-      label: t("contact.hours"),
-      value: localizedHours(locale),
       href: null,
       ltr: false,
     },

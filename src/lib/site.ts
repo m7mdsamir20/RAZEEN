@@ -29,8 +29,6 @@ export const CONTACT = {
   regionEn: "Eastern Province",
   countryAr: "المملكة العربية السعودية",
   countryEn: "Saudi Arabia",
-  workingHoursAr: "الأحد – الخميس، 9 صباحاً – 6 مساءً",
-  workingHoursEn: "Sunday – Thursday, 9am – 6pm",
 } as const;
 
 /** Founding year, shown in the footer copyright and the About page. */
@@ -48,8 +46,4 @@ export function localizedRegion(locale: string): string {
 
 export function localizedCountry(locale: string): string {
   return locale === "ar" ? CONTACT.countryAr : CONTACT.countryEn;
-}
-
-export function localizedHours(locale: string): string {
-  return locale === "ar" ? CONTACT.workingHoursAr : CONTACT.workingHoursEn;
 }
